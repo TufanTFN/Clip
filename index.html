@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MD OFFICE PRO | ENTERPRISE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #4f46e5; --slate: #0f172a; --glass: rgba(255, 255, 255, 0.95); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f9; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        .auth-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .input-group { margin-bottom: 15px; }
+        input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #cbd5e1; margin-top: 5px; }
+        button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; background: var(--primary); color: white; transition: 0.3s; }
+        .hidden { display: none !important; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 20px 0; }
+        .price-card { border: 1px solid #e2e8f0; padding: 15px; border-radius: 12px; text-align: center; background: #fff; }
+        .price-card.pop { border: 2px solid var(--primary); transform: scale(1.05); }
+        .pass-wrapper { position: relative; }
+        .eye { position: absolute; right: 12px; top: 15px; cursor: pointer; color: #94a3b8; }
+    </style>
+</head>
+<body>
+
+    <div id="authBox" class="auth-container">
+        <div class="card" id="loginUI" style="max-width:400px; width:100%;">
+            <h2 align="center">Portal Access</h2>
+            <div class="input-group"><label>Email</label><input type="email" id="logEmail"></div>
+            <div class="input-group"><label>Password</label>
+                <div class="pass-wrapper"><input type="password" id="logPass"><i class="fa-solid fa-eye eye" onclick="togglePass('logPass', this)"></i></div>
+            </div>
+            <p align="right" style="font-size:12px; color:var(--primary); cursor:pointer; font-weight:600;" onclick="toggleRec(true)">Forgot Password?</p>
+            
+            <div id="recoveryUI" class="hidden" style="background:#eff6ff; padding:15px; border-radius:12px; margin-bottom:15px;">
+                <input type="text" id="recAns1" placeholder="Secret City?">
+                <input type="text" id="recAns2" placeholder="First School?" style="margin-top:8px;">
+                <button onclick="autoRecover()" style="margin-top:10px; background:var(--slate);">Recover Password</button>
+                <p id="recRes" style="font-size:12px; margin-top:10px; font-weight:bold;"></p>
+            </div>
+
+            <button onclick="auth('login')">Sign In</button>
+            <p align="center" style="font-size:13px; margin-top:20px;">New MD Office? <span onclick="toggleAuth(true)" style="color:var(--primary); cursor:pointer;">Register Here</span></p>
+        </div>
+
+        <div class="card hidden" id="signupUI" style="max-width:420px; width:100%;">
+            <h2 align="center">Trial Registration</h2>
+            <input type="email" id="regEmail" placeholder="MD Work Email">
+            <input type="password" id="regPass" placeholder="Password" style="margin-top:10px;">
+            <div style="background:#f8fafc; padding:15px; border-radius:12px; margin-top:10px; border:1px solid #e2e8f0;">
+                <p style="font-size:11px; font-weight:700; color:var(--primary); margin:0 0 10px;">RECOVERY QUESTIONS</p>
+                <input type="text" id="regAns1" placeholder="Q1: Favorite City?">
+                <input type="text" id="regAns2" placeholder="Q2: First School Name?" style="margin-top:8px;">
+            </div>
+            <button onclick="mdSignup()" style="background:#10b981; margin-top:20px;">Activate Trial</button>
+            <p align="center" onclick="toggleAuth(false)" style="font-size:13px; margin-top:15px; cursor:pointer; color:var(--primary);">Back to Login</p>
+        </div>
+    </div>
+
+    <div id="appBox" class="hidden">
+        <nav style="background:white; padding:15px 30px; display:flex; justify-content:space-between; border-bottom:1px solid #ddd;">
+            <b>MD OFFICE PRO</b><span id="userTag" style="font-size:12px;"></span><button onclick="location.reload()" style="width:auto; padding:5px 15px; font-size:11px;">Logout</button>
+        </nav>
+
+        <div style="max-width:1000px; margin:30px auto; padding:0 20px;">
+            <div id="mdNav" style="display:flex; gap:10px; margin-bottom:20px;">
+                <button onclick="show('pipeTab')" style="width:auto;">Pipeline</button>
+                <button onclick="show('licTab')" style="width:auto;">License</button>
+            </div>
+
+            <div id="pipeTab" class="card hidden"><h3>Pipeline</h3><div id="pipeBody">Loading...</div></div>
+
+            <div id="licTab" class="card hidden">
+                <h3 align="center">License Selection</h3>
+                <div class="pricing-grid">
+                    <div class="price-card"><h6>Weekly</h6><p>₦5k</p><button onclick="buy('Weekly')">Buy</button></div>
+                    <div class="price-card pop"><h6>Monthly</h6><p>₦15k</p><button onclick="buy('Monthly')">Buy</button></div>
+                    <div class="price-card"><h6>3-Month</h6><p>₦40k</p><button onclick="buy('3-Months')">Buy</button></div>
+                    <div class="price-card"><h6>6-Month</h6><p>₦75k</p><button onclick="buy('6-Months')">Buy</button></div>
+                    <div class="price-card"><h6>Yearly</h6><p>₦120k</p><button onclick="buy('Annual')">Buy</button></div>
+                </div>
+                <input type="text" id="licKey" placeholder="Paste PRO-XXXX Key">
+                <button onclick="activate()" style="margin-top:10px;">Activate Now</button>
+            </div>
+
+            <div id="entryTab" class="card hidden">
+                <h3>Applicant Registration</h3>
+                <input type="text" id="apName" placeholder="Full Name">
+                <select id="apQual" style="margin-top:10px;">
+                    <option value="SSCE">SSCE</option><option value="OND">OND</option><option value="HND">HND</option>
+                    <option value="NCE">NCE</option><option value="B.Sc">B.Sc</option><option value="B.A">B.A</option>
+                    <option value="B.Ed">B.Ed</option><option value="B.Eng">B.Eng</option><option value="B.Tech">B.Tech</option>
+                    <option value="B.Pharm">B.Pharm</option><option value="LL.B">LL.B</option><option value="BL">BL</option>
+                    <option value="MBBS">MBBS</option><option value="DVM">DVM</option><option value="PGD">PGD</option>
+                    <option value="M.Sc">M.Sc</option><option value="M.A">M.A</option><option value="MBA">MBA</option>
+                    <option value="M.Ed">M.Ed</option><option value="M.Phil">M.Phil</option><option value="Ph.D">Ph.D</option>
+                </select>
+                <button onclick="submitApp()" style="margin-top:15px; background:#10b981;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://script.google.com/macros/s/AKfycbySrbMOI6ETlGq-vqhfmxHMcYnVgL4g7FkRYULMOxv8xMtjikrF6kKiNgAtolCs11bd/exec";
+        let user = {};
+
+        function togglePass(id, icon) { const i = document.getElementById(id); i.type = i.type==='password'?'text':'password'; icon.classList.toggle('fa-eye-slash'); }
+        function toggleAuth(s) { document.getElementById('loginUI').classList.toggle('hidden', s); document.getElementById('signupUI').classList.toggle('hidden', !s); }
+        function toggleRec(v) { document.getElementById('recoveryUI').classList.toggle('hidden', !v); }
+
+        async function auth(action) {
+            const res = await fetch(API, {method:'POST', body:JSON.stringify({action, email:document.getElementById('logEmail').value, password:document.getElementById('logPass').value})});
+            const data = await res.json();
+            if(data.success) {
+                user = data; document.getElementById('authBox').classList.add('hidden'); document.getElementById('appBox').classList.remove('hidden');
+                document.getElementById('userTag').innerText = user.email;
+                if(user.isExpired) show('licTab');
+                else if(user.role === 'MD') { show('pipeTab'); loadPipeline(); }
+                else show('entryTab');
+            } else alert("Denied");
+        }
+
+        async function autoRecover() {
+            const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'forgot_password', email:document.getElementById('logEmail').value, ans1:document.getElementById('recAns1').value, ans2:document.getElementById('recAns2').value})});
+            const d = await res.json();
+            document.getElementById('recRes').innerHTML = d.success ? `PASS: <span style="color:red;">${d.pass}</span>` : "Incorrect Details.";
+        }
+
+        async function mdSignup() {
+            await fetch(API, {method:'POST', body:JSON.stringify({action:'md_signup', email:document.getElementById('regEmail').value, password:document.getElementById('regPass').value, ans1:document.getElementById('regAns1').value, ans2:document.getElementById('regAns2').value})});
+            alert("Success!"); toggleAuth(false);
+        }
+
+        async function loadPipeline() {
+            const res = await fetch(API); const d = await res.json();
+            const mine = d.filter(r => r[8] === user.email);
+            document.getElementById('pipeBody').innerHTML = mine.map(r => `<div class="card" style="margin-bottom:10px; padding:15px;"><b>${r[0]}</b> - ${r[3]}</div>`).join('');
+        }
+
+        function buy(p) { window.open(`https://wa.me/2347030151024?text=I want to buy the ${p} plan for ${user.email}`, '_blank'); }
+        async function activate() { const res = await fetch(API, {method:'POST', body:JSON.stringify({action:'redeem_key', email:user.email, key:document.getElementById('licKey').value})}); alert(await res.text()); location.reload(); }
+        function show(id) { ['pipeTab','licTab','entryTab'].forEach(t => { if(document.getElementById(t)) document.getElementById(t).classList.add('hidden'); }); document.getElementById(id).classList.remove('hidden'); }
+    </script>
+</body>
+</html>
